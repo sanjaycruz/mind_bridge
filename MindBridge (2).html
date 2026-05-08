@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MindBridge — Cognitive Assessment</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{--navy:#0D1B2A;--teal:#0A9396;--tealdk:#005F73;--mint:#94D2BD;--accent:#EE9B00;--cream:#F8F5F0;--white:#FFFFFF;--red:#AE2012;--muted:#6B7F8E;--card:#FFFFFF;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--navy);min-height:100vh;}
+
+/* NAV */
+nav{background:var(--navy);padding:1rem 2rem;display:flex;align-items:center;gap:.75rem;position:sticky;top:0;z-index:100;box-shadow:0 2px 20px rgba(0,0,0,.3);}
+nav .logo{font-family:'DM Serif Display',serif;font-size:1.5rem;color:var(--white);}
+nav .logo span{color:var(--teal);}
+nav .tagline{font-size:.75rem;color:var(--mint);margin-left:auto;letter-spacing:1px;text-transform:uppercase;}
+
+/* PROGRESS */
+.progress-wrap{background:var(--navy);padding:.6rem 2rem 1rem;display:flex;align-items:center;gap:1.5rem;}
+.step-dots{display:flex;gap:.5rem;}
+.dot{width:32px;height:6px;border-radius:3px;background:var(--tealdk);transition:background .4s;}
+.dot.active{background:var(--accent);}
+.dot.done{background:var(--teal);}
+.step-label{font-size:.78rem;color:var(--mint);}
+
+/* PAGES */
+.page{display:none;}
+.page.active{display:block;animation:fadeUp .4s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+
+/* HERO */
+.hero{min-height:calc(100vh - 100px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:3rem 2rem;background:linear-gradient(160deg,var(--navy) 0%,#0A2A3A 60%,var(--tealdk) 100%);position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(10,147,150,.15) 0%,transparent 70%);top:-100px;right:-100px;}
+.hero-icon{font-size:5rem;margin-bottom:1.5rem;animation:pulse 2.5s ease-in-out infinite;}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.08);}}
+.hero h1{font-family:'DM Serif Display',serif;font-size:clamp(2.5rem,6vw,4rem);color:var(--white);line-height:1.1;}
+.hero h1 span{color:var(--teal);}
+.hero p{font-size:1.05rem;color:var(--mint);max-width:500px;margin:1rem auto 2.5rem;line-height:1.7;}
+.steps-row{display:flex;gap:1.5rem;margin-bottom:3rem;flex-wrap:wrap;justify-content:center;}
+.step-card{background:rgba(255,255,255,.06);border:1px solid rgba(148,210,189,.2);border-radius:12px;padding:1.2rem 1.5rem;text-align:left;width:160px;backdrop-filter:blur(8px);}
+.step-card .num{font-size:.7rem;color:var(--accent);font-weight:600;letter-spacing:2px;margin-bottom:.4rem;}
+.step-card .ico{font-size:1.8rem;margin-bottom:.5rem;}
+.step-card .title{font-size:.85rem;color:var(--white);font-weight:500;}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.9rem 2.2rem;border:none;border-radius:50px;font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:600;cursor:pointer;transition:all .25s;text-decoration:none;}
+.btn-primary{background:var(--teal);color:var(--white);box-shadow:0 4px 20px rgba(10,147,150,.4);}
+.btn-primary:hover{background:var(--tealdk);transform:translateY(-2px);}
+.btn-primary:disabled{background:#ccc;box-shadow:none;cursor:not-allowed;transform:none;}
+.btn-outline{background:transparent;color:var(--teal);border:2px solid var(--teal);}
+.btn-outline:hover{background:var(--teal);color:var(--white);}
+.btn-accent{background:var(--accent);color:var(--navy);font-size:1.05rem;padding:1rem 2.5rem;}
+.btn-accent:hover{background:#d4880a;transform:translateY(-2px);}
+.btn-back{background:transparent;color:var(--muted);border:2px solid #dde4ea;font-size:.9rem;padding:.7rem 1.6rem;}
+.btn-back:hover{border-color:var(--teal);color:var(--teal);}
+.form-nav{display:flex;justify-content:space-between;align-items:center;margin-top:1.5rem;}
+
+/* FORM */
+.form-section{max-width:720px;margin:3rem auto;padding:0 1.5rem 4rem;}
+.section-header{margin-bottom:2rem;}
+.section-header .step-badge{display:inline-block;background:var(--teal);color:var(--white);font-size:.7rem;font-weight:600;letter-spacing:2px;padding:.3rem .9rem;border-radius:50px;margin-bottom:.75rem;text-transform:uppercase;}
+.section-header h2{font-family:'DM Serif Display',serif;font-size:2rem;color:var(--navy);}
+.section-header p{color:var(--muted);margin-top:.4rem;font-size:.95rem;}
+.form-card{background:var(--card);border-radius:16px;padding:2rem;margin-bottom:1.2rem;box-shadow:0 2px 16px rgba(0,0,0,.06);border:1px solid rgba(10,147,150,.1);}
+.form-card h3{font-size:.8rem;font-weight:600;color:var(--teal);letter-spacing:2px;text-transform:uppercase;margin-bottom:1.2rem;padding-bottom:.6rem;border-bottom:2px solid var(--mint);display:flex;align-items:center;gap:.5rem;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.form-group{display:flex;flex-direction:column;gap:.4rem;margin-bottom:.9rem;}
+.form-group label{font-size:.82rem;font-weight:600;color:var(--navy);}
+.form-group input,.form-group select{padding:.7rem 1rem;border:2px solid #E5EDF2;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.95rem;color:var(--navy);transition:border-color .2s;outline:none;background:var(--cream);}
+.form-group input:focus,.form-group select:focus{border-color:var(--teal);background:var(--white);}
+.radio-group{display:flex;gap:.8rem;flex-wrap:wrap;}
+.radio-btn{display:flex;align-items:center;gap:.4rem;padding:.5rem 1.1rem;border:2px solid #E5EDF2;border-radius:50px;cursor:pointer;font-size:.85rem;font-weight:500;transition:all .2s;user-select:none;}
+.radio-btn input{display:none;}
+.radio-btn:has(input:checked){border-color:var(--teal);background:var(--teal);color:var(--white);}
+
+/* TYPING */
+.typing-wrap{max-width:720px;margin:3rem auto;padding:0 1.5rem 4rem;}
+.passage-box{background:var(--navy);color:var(--mint);padding:1.8rem;border-radius:14px;font-size:1rem;line-height:1.9;margin-bottom:1.5rem;font-family:'DM Serif Display',serif;font-style:italic;border-left:4px solid var(--teal);}
+.typing-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem;}
+.stat-box{background:var(--card);border-radius:12px;padding:1rem;text-align:center;box-shadow:0 2px 12px rgba(0,0,0,.06);border:1px solid rgba(10,147,150,.1);}
+.stat-box .val{font-size:2rem;font-weight:700;color:var(--teal);font-family:'DM Serif Display',serif;}
+.stat-box .lbl{font-size:.72rem;color:var(--muted);font-weight:600;letter-spacing:1px;text-transform:uppercase;}
+.typing-area{width:100%;min-height:130px;padding:1.2rem;border:2px solid #E5EDF2;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:1rem;line-height:1.7;resize:none;outline:none;background:var(--white);transition:border-color .2s;}
+.typing-area:focus{border-color:var(--teal);}
+.typing-area:disabled{background:var(--cream);opacity:.7;}
+.timer-bar-wrap{background:#E5EDF2;border-radius:4px;height:6px;margin-bottom:.5rem;overflow:hidden;}
+.timer-bar{height:100%;background:var(--teal);width:100%;transition:width 1s linear;border-radius:4px;}
+.timer-label{font-size:.8rem;color:var(--muted);text-align:right;margin-bottom:1rem;}
+
+/* VOICE */
+.voice-wrap{max-width:720px;margin:3rem auto;padding:0 1.5rem 4rem;}
+.question-card{background:var(--navy);border-radius:16px;padding:2rem;margin-bottom:1.5rem;text-align:center;border:1px solid rgba(10,147,150,.2);}
+.q-number{font-size:.75rem;color:var(--accent);letter-spacing:2px;font-weight:600;margin-bottom:.5rem;}
+.q-text{font-family:'DM Serif Display',serif;font-size:1.4rem;color:var(--white);line-height:1.5;}
+.mic-btn{width:90px;height:90px;border-radius:50%;background:var(--teal);border:none;cursor:pointer;font-size:2.2rem;display:flex;align-items:center;justify-content:center;margin:1.5rem auto;box-shadow:0 4px 20px rgba(10,147,150,.4);transition:all .2s;}
+.mic-btn:hover{transform:scale(1.07);}
+.mic-btn.recording{background:var(--red);animation:ripple 1.2s ease-out infinite;}
+@keyframes ripple{0%{box-shadow:0 0 0 0 rgba(174,32,18,.5);}70%{box-shadow:0 0 0 20px rgba(174,32,18,0);}100%{box-shadow:0 0 0 0 rgba(174,32,18,0);}}
+.mic-status{font-size:.85rem;color:var(--muted);text-align:center;margin-bottom:1rem;}
+.answer-box{background:var(--cream);border:2px solid var(--mint);border-radius:10px;padding:1rem 1.2rem;min-height:60px;font-size:.95rem;color:var(--navy);font-style:italic;margin-bottom:1rem;}
+.answer-box.empty{color:var(--muted);}
+.voice-meta{display:flex;gap:1rem;margin-bottom:1rem;}
+.meta-chip{background:var(--white);border:1px solid var(--mint);border-radius:50px;padding:.3rem .9rem;font-size:.78rem;color:var(--tealdk);font-weight:600;}
+.q-progress{display:flex;gap:.5rem;margin-bottom:1.5rem;}
+.q-dot{width:28px;height:6px;border-radius:3px;background:#E5EDF2;transition:background .3s;}
+.q-dot.done{background:var(--teal);}
+.q-dot.active{background:var(--accent);}
+
+/* REPORT — DOCTOR STYLE */
+.report-wrap{max-width:800px;margin:2rem auto;padding:0 1.5rem 5rem;}
+.rpt-header{background:var(--white);border:2px solid var(--teal);padding:1.2rem 1.8rem;display:flex;justify-content:space-between;align-items:flex-start;border-bottom:4px solid var(--navy);}
+.rpt-clinic h2{font-family:'DM Serif Display',serif;font-size:1.5rem;color:var(--navy);}
+.rpt-clinic h2 span{color:var(--teal);}
+.rpt-clinic p{font-size:.78rem;color:var(--muted);margin-top:.2rem;}
+.rpt-meta{text-align:right;font-size:.78rem;color:var(--muted);line-height:1.7;}
+.rpt-meta strong{color:var(--navy);}
+.rpt-patient-strip{background:var(--navy);padding:.8rem 1.8rem;display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;}
+.rpt-pfield .lbl{font-size:.62rem;color:var(--mint);text-transform:uppercase;letter-spacing:1px;}
+.rpt-pfield .val{font-size:.88rem;color:var(--white);font-weight:600;}
+.rpt-score-banner{background:var(--cream);border:1px solid #dde4ea;border-top:none;padding:1rem 1.8rem;display:flex;align-items:center;gap:2rem;flex-wrap:wrap;}
+.rpt-big-score{font-family:'DM Serif Display',serif;font-size:3rem;font-weight:700;color:var(--navy);line-height:1;}
+.rpt-big-score span{font-size:1rem;color:var(--muted);}
+.rpt-score-label{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+.rpt-risk-pill{padding:.35rem 1.2rem;border-radius:4px;font-size:.85rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;}
+.risk-normal{background:#dcfce7;color:#166534;border:1px solid #86efac;}
+.risk-mild{background:#fef9c3;color:#854d0e;border:1px solid #fde047;}
+.risk-moderate{background:#ffedd5;color:#9a3412;border:1px solid #fdba74;}
+.risk-high{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;}
+.risk-critical{background:#3b0000;color:#fca5a5;border:1px solid #7f1d1d;}
+.sub-scores{display:flex;gap:1rem;margin-left:auto;}
+.sub-sc{text-align:center;background:var(--white);border:1px solid #dde4ea;border-radius:8px;padding:.5rem .9rem;min-width:80px;}
+.sub-sc .sv{font-size:1.3rem;font-weight:700;color:var(--tealdk);font-family:'DM Serif Display',serif;}
+.sub-sc .sl{font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;}
+.rpt-body{background:var(--white);border:1px solid #dde4ea;border-top:none;padding:1.5rem 1.8rem;}
+.rpt-section{margin-bottom:1.4rem;}
+.rpt-section-title{font-size:.72rem;font-weight:700;color:var(--tealdk);text-transform:uppercase;letter-spacing:2px;margin-bottom:.7rem;padding-bottom:.4rem;border-bottom:1.5px solid var(--mint);}
+.stage-row{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;}
+.stage-badge{font-size:.9rem;font-weight:700;padding:.3rem .9rem;border-radius:4px;background:var(--navy);color:var(--white);}
+.stage-desc{font-size:.88rem;color:var(--navy);line-height:1.6;}
+.rpt-table{width:100%;border-collapse:collapse;font-size:.85rem;margin-bottom:.5rem;}
+.rpt-table th{background:var(--cream);color:var(--muted);font-size:.68rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:.5rem .8rem;text-align:left;border:1px solid #dde4ea;}
+.rpt-table td{padding:.5rem .8rem;border:1px solid #dde4ea;color:var(--navy);vertical-align:top;}
+.rpt-table tr:nth-child(even) td{background:#fafbfc;}
+.flag-ok{color:#16a34a;font-weight:700;}
+.flag-warn{color:#d97706;font-weight:700;}
+.flag-bad{color:var(--red);font-weight:700;}
+.rx-row{display:flex;gap:1rem;padding:.8rem 0;border-bottom:1px solid #f0f4f8;align-items:flex-start;}
+.rx-row:last-child{border-bottom:none;}
+.rx-num{background:var(--tealdk);color:var(--white);font-size:.7rem;font-weight:700;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:.15rem;}
+.rx-title{font-weight:700;font-size:.88rem;color:var(--navy);}
+.rx-cause{font-size:.78rem;color:var(--muted);margin:.15rem 0 .3rem;}
+.rx-tx{font-size:.8rem;color:var(--tealdk);}
+.rx-consult{font-size:.78rem;color:var(--red);font-weight:600;margin-top:.2rem;}
+.doc-table{width:100%;border-collapse:collapse;font-size:.85rem;}
+.doc-table th{background:var(--cream);color:var(--muted);font-size:.68rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:.5rem .8rem;text-align:left;border:1px solid #dde4ea;}
+.doc-table td{padding:.5rem .8rem;border:1px solid #dde4ea;color:var(--navy);}
+.doc-table tr:nth-child(even) td{background:#fafbfc;}
+.qa-row{display:grid;grid-template-columns:1fr 2fr auto;gap:.5rem;padding:.5rem 0;border-bottom:1px solid #f0f4f8;font-size:.83rem;align-items:start;}
+.qa-row:last-child{border-bottom:none;}
+.qa-q{color:var(--muted);font-style:italic;}
+.qa-a{color:var(--navy);}
+.qa-t{color:var(--tealdk);font-weight:600;white-space:nowrap;}
+.rpt-rec{background:var(--navy);color:var(--white);padding:1rem 1.4rem;border-radius:6px;font-size:.88rem;line-height:1.7;margin-bottom:1rem;}
+.rpt-footer{background:var(--cream);border:1px solid #dde4ea;border-top:3px solid var(--navy);padding:.8rem 1.8rem;display:flex;justify-content:space-between;align-items:center;font-size:.72rem;color:var(--muted);}
+.rpt-disclaimer{background:#FFF3CD;border:1px solid #f59e0b;border-radius:6px;padding:.8rem 1.2rem;font-size:.78rem;color:#92400e;margin-bottom:1.5rem;}
+.pdf-btn-row{display:flex;gap:1rem;margin-top:1.5rem;justify-content:center;flex-wrap:wrap;}
+
+/* LOADING OVERLAY */
+#loadingOverlay{display:none;position:fixed;inset:0;background:rgba(13,27,42,.85);z-index:9999;align-items:center;justify-content:center;flex-direction:column;gap:1rem;}
+#loadingOverlay.show{display:flex;}
+.spinner{width:52px;height:52px;border:5px solid rgba(10,147,150,.3);border-top:5px solid var(--teal);border-radius:50%;animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loading-msg{color:var(--white);font-size:1rem;font-weight:500;}
+
+@media(max-width:600px){
+  .form-row{grid-template-columns:1fr;}
+  .rpt-patient-strip{grid-template-columns:1fr 1fr;}
+  .sub-scores{margin-left:0;flex-wrap:wrap;}
+  .qa-row{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING OVERLAY -->
+<div id="loadingOverlay">
+  <div class="spinner"></div>
+  <div class="loading-msg" id="loadingMsg">Generating PDF Report...</div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <span style="font-size:1.5rem">🧠</span>
+  <span class="logo">Mind<span>Bridge</span></span>
+  <span class="tagline">Cognitive Assessment System</span>
+</nav>
+
+<!-- PROGRESS BAR -->
+<div class="progress-wrap" id="progressBar" style="display:none">
+  <div class="step-dots">
+    <div class="dot" id="d1"></div><div class="dot" id="d2"></div>
+    <div class="dot" id="d3"></div><div class="dot" id="d4"></div>
+  </div>
+  <span class="step-label" id="stepLabel">Step 1 of 4</span>
+</div>
+
+<!-- ═══════════════════════════════
+     PAGE 0 — LANDING
+═══════════════════════════════ -->
+<div class="page active" id="page0">
+  <div class="hero">
+    <div class="hero-icon">🧠</div>
+    <h1>Mind<span>Bridge</span></h1>
+    <p>Early cognitive decline detection through a simple 3-step digital assessment — Typing, Voice &amp; Health Profile</p>
+    <div class="steps-row">
+      <div class="step-card"><div class="num">STEP 01</div><div class="ico">📋</div><div class="title">Health Profile</div></div>
+      <div class="step-card"><div class="num">STEP 02</div><div class="ico">⌨️</div><div class="title">Typing Challenge</div></div>
+      <div class="step-card"><div class="num">STEP 03</div><div class="ico">🎙️</div><div class="title">Voice Interview</div></div>
+      <div class="step-card"><div class="num">STEP 04</div><div class="ico">📄</div><div class="title">Full Report</div></div>
+    </div>
+    <button class="btn btn-primary" onclick="goTo(1)">Begin Assessment →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     PAGE 1 — BIO PROFILE
+═══════════════════════════════ -->
+<div class="page" id="page1">
+  <div class="form-section">
+    <div class="section-header">
+      <span class="step-badge">Step 1 of 4</span>
+      <h2>Patient Health Profile</h2>
+      <p>Fill in your information accurately to calibrate your cognitive assessment.</p>
+    </div>
+
+    <div class="form-card">
+      <h3>👤 Personal Information</h3>
+      <div class="form-row">
+        <div class="form-group"><label>Full Name *</label><input type="text" id="f_name" placeholder="Enter your full name"/></div>
+        <div class="form-group"><label>Age *</label><input type="number" id="f_age" placeholder="e.g. 65" min="18" max="100"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Gender</label>
+          <div class="radio-group">
+            <label class="radio-btn"><input type="radio" name="gender" value="Male"/> Male</label>
+            <label class="radio-btn"><input type="radio" name="gender" value="Female"/> Female</label>
+            <label class="radio-btn"><input type="radio" name="gender" value="Other"/> Other</label>
+          </div>
+        </div>
+        <div class="form-group"><label>Occupation</label><input type="text" id="f_occ" placeholder="e.g. Retired, Teacher"/></div>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <h3>😴 Sleep Pattern</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Hours of Sleep per Night</label>
+          <select id="f_sleepH">
+            <option value="">Select</option>
+            <option value="8">8+ hours (Good)</option>
+            <option value="6">6–7 hours (Average)</option>
+            <option value="4">4–5 hours (Low)</option>
+            <option value="2">Less than 4 hours (Very Low)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Sleep Quality</label>
+          <div class="radio-group">
+            <label class="radio-btn"><input type="radio" name="sleepQ" value="Good"/> Good</label>
+            <label class="radio-btn"><input type="radio" name="sleepQ" value="Average"/> Average</label>
+            <label class="radio-btn"><input type="radio" name="sleepQ" value="Poor"/> Poor</label>
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Wake up frequently at night?</label>
+        <div class="radio-group">
+          <label class="radio-btn"><input type="radio" name="nightWake" value="No"/> No</label>
+          <label class="radio-btn"><input type="radio" name="nightWake" value="Sometimes"/> Sometimes</label>
+          <label class="radio-btn"><input type="radio" name="nightWake" value="Yes"/> Yes, often</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <h3>🩺 Medical History</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Blood Pressure</label>
+          <div class="radio-group">
+            <label class="radio-btn"><input type="radio" name="bp" value="Normal"/> Normal</label>
+            <label class="radio-btn"><input type="radio" name="bp" value="High"/> High</label>
+            <label class="radio-btn"><input type="radio" name="bp" value="Low"/> Low</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Diabetes</label>
+          <div class="radio-group">
+            <label class="radio-btn"><input type="radio" name="diabetes" value="No"/> No</label>
+            <label class="radio-btn"><input type="radio" name="diabetes" value="Yes"/> Yes</label>
+          </div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Memory Issues Before?</label>
+          <div class="radio-group">
+            <label class="radio-btn"><input type="radio" name="memory" value="No"/> No</label>
+            <label class="radio-btn"><input type="radio" name="memory" value="Sometimes"/> Sometimes</label>
+            <label class="radio-btn"><input type="radio" name="memory" value="Yes"/> Yes</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Family History of Dementia?</label>
+          <div class="radio-group">
+            <label class="radio-btn"><input type="radio" name="family" value="No"/> No</label>
+            <label class="radio-btn"><input type="radio" name="family" value="Yes"/> Yes</label>
+          </div>
+        </div>
+      </div>
+      <div class="form-group"><label>Current Medications (if any)</label><input type="text" id="f_tabs" placeholder="e.g. Amlodipine — or None"/></div>
+      <div class="form-group"><label>Other Medical Conditions</label><input type="text" id="f_cond" placeholder="e.g. Thyroid — or None"/></div>
+    </div>
+
+    <div class="form-nav">
+      <button class="btn btn-back" onclick="goTo(0)">← Back</button>
+      <button class="btn btn-primary" onclick="submitBio()">Next: Typing Test →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     PAGE 2 — TYPING TEST
+═══════════════════════════════ -->
+<div class="page" id="page2">
+  <div class="typing-wrap">
+    <div class="section-header">
+      <span class="step-badge">Step 2 of 4</span>
+      <h2>Typing Challenge</h2>
+      <p>Type the passage below as accurately as you can. Click the text box to begin.</p>
+    </div>
+    <div class="form-card">
+      <h3>📖 Passage to Type</h3>
+      <div class="passage-box">The morning sun rises slowly over the quiet hills. Birds begin to sing their gentle songs as the world wakes up from its deep sleep. A cool breeze moves through the tall green trees, carrying the sweet smell of fresh flowers. An old man sits on his porch, sipping warm tea and watching the clouds drift lazily across the bright blue sky.</div>
+      <div class="timer-bar-wrap"><div class="timer-bar" id="timerBar"></div></div>
+      <div class="timer-label" id="timerLabel">Click the box below to start the test</div>
+      <div class="typing-stats">
+        <div class="stat-box"><div class="val" id="wpmVal">0</div><div class="lbl">WPM</div></div>
+        <div class="stat-box"><div class="val" id="accVal">—</div><div class="lbl">Accuracy</div></div>
+        <div class="stat-box"><div class="val" id="timeVal">0s</div><div class="lbl">Time</div></div>
+      </div>
+      <textarea class="typing-area" id="typingArea" placeholder="Click here and start typing the passage above..." rows="5"></textarea>
+      <div class="form-nav" style="margin-top:1rem">
+        <button class="btn btn-back" onclick="resetTypingAndBack()">← Back</button>
+        <button class="btn btn-primary" id="typingNextBtn" onclick="submitTyping()" disabled>Next: Voice Test →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     PAGE 3 — VOICE TEST
+═══════════════════════════════ -->
+<div class="page" id="page3">
+  <div class="voice-wrap">
+    <div class="section-header">
+      <span class="step-badge">Step 3 of 4</span>
+      <h2>Voice Interview</h2>
+      <p>Click the microphone, speak your answer clearly, then click again to stop.</p>
+    </div>
+    <div class="q-progress" id="qProgress"></div>
+    <div class="question-card">
+      <div class="q-number" id="qNum">QUESTION 1 OF 5</div>
+      <div class="q-text" id="qText">What is your name and where do you live?</div>
+    </div>
+    <div style="text-align:center">
+      <button class="mic-btn" id="micBtn" onclick="toggleMic()">🎙️</button>
+      <div class="mic-status" id="micStatus">Click microphone to start speaking</div>
+    </div>
+    <div class="answer-box empty" id="answerBox">Your answer will appear here...</div>
+    <div class="voice-meta" id="voiceMeta" style="display:none">
+      <span class="meta-chip" id="respTimeChip">⏱ —</span>
+      <span class="meta-chip" id="wordCountChip">💬 —</span>
+    </div>
+    <div style="display:flex;gap:1rem;margin-top:1rem;justify-content:space-between;align-items:center">
+      <button class="btn btn-back" onclick="resetVoiceAndBack()">← Back</button>
+      <div style="display:flex;gap:1rem">
+        <button class="btn btn-outline" onclick="skipQuestion()">Skip →</button>
+        <button class="btn btn-primary" id="nextQBtn" onclick="nextQuestion()" disabled>Next Question →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     PAGE 4 — DOCTOR REPORT
+═══════════════════════════════ -->
+<div class="page" id="page4">
+  <div class="report-wrap">
+
+    <!-- Letterhead -->
+    <div class="rpt-header">
+      <div class="rpt-clinic">
+        <h2>🧠 Mind<span>Bridge</span></h2>
+        <p>Cognitive Health Assessment Centre &nbsp;|&nbsp; Early Dementia Screening System</p>
+      </div>
+      <div class="rpt-meta">
+        Date: <strong id="rptDate">—</strong><br>
+        Report ID: <strong id="rptId">—</strong><br>
+        Type: Digital Screening
+      </div>
+    </div>
+
+    <!-- Patient Strip -->
+    <div class="rpt-patient-strip">
+      <div class="rpt-pfield"><div class="lbl">Patient Name</div><div class="val" id="rptName">—</div></div>
+      <div class="rpt-pfield"><div class="lbl">Age / Gender</div><div class="val" id="rptAgeGender">—</div></div>
+      <div class="rpt-pfield"><div class="lbl">Occupation</div><div class="val" id="rptOcc">—</div></div>
+      <div class="rpt-pfield"><div class="lbl">Medications</div><div class="val" id="rptMeds">—</div></div>
+    </div>
+
+    <!-- Score Banner -->
+    <div class="rpt-score-banner">
+      <div>
+        <div class="rpt-score-label">Overall Score</div>
+        <div class="rpt-big-score" id="rptScore">—<span>/100</span></div>
+      </div>
+      <div>
+        <div class="rpt-score-label" style="margin-bottom:.3rem">Risk Level</div>
+        <div class="rpt-risk-pill" id="rptBadge">—</div>
+        <div style="font-size:.72rem;color:var(--muted);margin-top:.3rem" id="rptStage">—</div>
+      </div>
+      <div class="sub-scores">
+        <div class="sub-sc"><div class="sv" id="sc1">—</div><div class="sl">📋 Profile</div></div>
+        <div class="sub-sc"><div class="sv" id="sc2">—</div><div class="sl">⌨️ Typing</div></div>
+        <div class="sub-sc"><div class="sv" id="sc3">—</div><div class="sl">🎙️ Voice</div></div>
+      </div>
+    </div>
+
+    <!-- Report Body -->
+    <div class="rpt-body">
+
+      <div class="rpt-section">
+        <div class="rpt-section-title">🧠 Dementia Stage</div>
+        <div class="stage-row">
+          <div class="stage-badge" id="stageBadge">—</div>
+          <div class="stage-desc" id="stageText">—</div>
+        </div>
+      </div>
+
+      <div class="rpt-section">
+        <div class="rpt-section-title">📋 Clinical Findings</div>
+        <table class="rpt-table">
+          <tr><th>Parameter</th><th>Value</th><th>Status</th><th>Notes</th></tr>
+          <tr><td>Typing Speed (WPM)</td><td id="ftWpm">—</td><td id="ftWpmF">—</td><td id="ftWpmN">—</td></tr>
+          <tr><td>Typing Accuracy</td><td id="ftAcc">—</td><td id="ftAccF">—</td><td id="ftAccN">—</td></tr>
+          <tr><td>Voice Response Score</td><td id="ftVoice">—</td><td id="ftVoiceF">—</td><td id="ftVoiceN">—</td></tr>
+          <tr><td>Sleep (Hours / Quality)</td><td id="ftSleep">—</td><td id="ftSleepF">—</td><td id="ftSleepN">—</td></tr>
+          <tr><td>Blood Pressure</td><td id="ftBp">—</td><td id="ftBpF">—</td><td id="ftBpN">—</td></tr>
+          <tr><td>Diabetes</td><td id="ftDb">—</td><td id="ftDbF">—</td><td id="ftDbN">—</td></tr>
+          <tr><td>Prior Memory Issues</td><td id="ftMem">—</td><td id="ftMemF">—</td><td id="ftMemN">—</td></tr>
+          <tr><td>Family History</td><td id="ftFam">—</td><td id="ftFamF">—</td><td id="ftFamN">—</td></tr>
+        </table>
+      </div>
+
+      <div class="rpt-section">
+        <div class="rpt-section-title">🎙️ Voice Interview Responses</div>
+        <div id="qaList"></div>
+      </div>
+
+      <div class="rpt-section">
+        <div class="rpt-section-title">Rx — Detected Issues &amp; Prescription</div>
+        <div id="rxList"></div>
+      </div>
+
+      <div class="rpt-section">
+        <div class="rpt-section-title">🏥 Specialist Referral</div>
+        <table class="doc-table">
+          <tr><th>Priority</th><th>Specialist</th><th>Reason</th></tr>
+          <tbody id="docRows"></tbody>
+        </table>
+      </div>
+
+      <div class="rpt-section">
+        <div class="rpt-section-title">📌 Doctor's Recommendation</div>
+        <div class="rpt-rec" id="rptRec">—</div>
+      </div>
+
+      <div class="rpt-disclaimer">
+        ⚠️ <strong>Disclaimer:</strong> This is a digital screening tool only. It does NOT constitute a clinical medical diagnosis. Always consult a qualified neurologist or physician for professional evaluation.
+      </div>
+
+    </div>
+
+    <div class="rpt-footer">
+      <span>Generated by MindBridge v1.0 — Cognitive Screening System</span>
+      <span id="rptFooterDate">—</span>
+    </div>
+
+    <div class="pdf-btn-row">
+      <button class="btn btn-back" onclick="goTo(3)" style="align-self:center">← Back</button>
+      <button class="btn btn-accent" onclick="downloadReport()" id="pdfBtn">📄 Download PDF Report</button>
+      <button class="btn btn-outline" onclick="resetAll()">🔄 New Assessment</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ JAVASCRIPT ══ -->
+<script>
+'use strict';
+
+// ── STATE ──────────────────────────────────────
+var S = {
+  name:'', age:0, gender:'', occupation:'',
+  sleepHours:6, sleepQ:'', nightWake:'', bp:'', diabetes:'',
+  memory:'', family:'', tablets:'None', conditions:'None',
+  bioScore:0,
+  wpm:0, accuracy:0, typingScore:0, typingTime:0,
+  voiceScores:[], voiceAnswers:[], voiceRespTimes:[], voiceScore:0,
+  finalScore:0, riskLevel:'', stage:0, reportId:'', reportDate:''
+};
+
+var QUESTIONS = [
+  "What is your name and where do you live?",
+  "What did you have for breakfast this morning?",
+  "Please count backwards from 10 to 1.",
+  "Name any 3 fruits and 3 animals you know.",
+  "What is today's year and what day of the week is it?"
+];
+
+// ── NAVIGATION ─────────────────────────────────
+function goTo(n) {
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  document.getElementById('page'+n).classList.add('active');
+  document.getElementById('progressBar').style.display = n===0 ? 'none' : 'flex';
+  if (n > 0) updateDots(n);
+  window.scrollTo(0,0);
+}
+function updateDots(step) {
+  for (var i=1; i<=4; i++) {
+    var d = document.getElementById('d'+i);
+    d.className = 'dot' + (i<step ? ' done' : i===step ? ' active' : '');
+  }
+  var labels = ['','Patient Profile','Typing Test','Voice Interview','Report'];
+  document.getElementById('stepLabel').textContent = 'Step '+step+' of 4 — '+labels[step];
+}
+
+// ── HELPERS ────────────────────────────────────
+function R(name) {
+  var el = document.querySelector('input[name="'+name+'"]:checked');
+  return el ? el.value : '';
+}
+function showLoading(msg) {
+  document.getElementById('loadingMsg').textContent = msg || 'Please wait...';
+  document.getElementById('loadingOverlay').classList.add('show');
+}
+function hideLoading() {
+  document.getElementById('loadingOverlay').classList.remove('show');
+}
+
+// ── PAGE 1: BIO ─────────────────────────────────
+function submitBio() {
+  var name = document.getElementById('f_name').value.trim();
+  var age  = parseInt(document.getElementById('f_age').value);
+  if (!name) { alert('Please enter your full name.'); return; }
+  if (!age || age < 18 || age > 110) { alert('Please enter a valid age (18–110).'); return; }
+
+  S.name       = name;
+  S.age        = age;
+  S.gender     = R('gender') || 'Not specified';
+  S.occupation = document.getElementById('f_occ').value.trim() || 'Not specified';
+  S.sleepHours = parseInt(document.getElementById('f_sleepH').value) || 6;
+  S.sleepQ     = R('sleepQ') || 'Not specified';
+  S.nightWake  = R('nightWake') || 'Not specified';
+  S.bp         = R('bp') || 'Not specified';
+  S.diabetes   = R('diabetes') || 'Not specified';
+  S.memory     = R('memory') || 'Not specified';
+  S.family     = R('family') || 'Not specified';
+  S.tablets    = document.getElementById('f_tabs').value.trim() || 'None';
+  S.conditions = document.getElementById('f_cond').value.trim() || 'None';
+
+  // Bio Score
+  var score = 100;
+  if (S.age >= 70) score -= 20; else if (S.age >= 60) score -= 10;
+  if (S.sleepHours <= 4) score -= 15; else if (S.sleepHours <= 6) score -= 8;
+  if (S.sleepQ === 'Poor') score -= 10; else if (S.sleepQ === 'Average') score -= 5;
+  if (S.nightWake === 'Yes') score -= 8; else if (S.nightWake === 'Sometimes') score -= 4;
+  if (S.bp === 'High') score -= 12;
+  if (S.diabetes === 'Yes') score -= 8;
+  if (S.memory === 'Yes') score -= 15; else if (S.memory === 'Sometimes') score -= 7;
+  if (S.family === 'Yes') score -= 10;
+  S.bioScore = Math.max(10, Math.min(100, score));
+  goTo(2);
+}
+
+// ── PAGE 2: TYPING ──────────────────────────────
+var tStart = null, tTimer = null, tDone = false;
+var PASSAGE = "The morning sun rises slowly over the quiet hills. Birds begin to sing their gentle songs as the world wakes up from its deep sleep. A cool breeze moves through the tall green trees, carrying the sweet smell of fresh flowers. An old man sits on his porch, sipping warm tea and watching the clouds drift lazily across the bright blue sky.";
+var TSECS = 120;
+
+document.addEventListener('DOMContentLoaded', function() {
+  var ta = document.getElementById('typingArea');
+  ta.addEventListener('focus', startTimer);
+  ta.addEventListener('input', onType);
+});
+
+function startTimer() {
+  if (tStart || tDone) return;
+  tStart = Date.now();
+  var elapsed = 0;
+  tTimer = setInterval(function() {
+    elapsed++;
+    var pct = Math.max(0, ((TSECS-elapsed)/TSECS)*100);
+    var bar = document.getElementById('timerBar');
+    bar.style.width = pct + '%';
+    bar.style.background = pct>40 ? 'var(--teal)' : pct>15 ? 'var(--accent)' : 'var(--red)';
+    document.getElementById('timerLabel').textContent = '⏱ '+(TSECS-elapsed)+'s remaining';
+    document.getElementById('timeVal').textContent = elapsed+'s';
+    if (elapsed >= TSECS) { clearInterval(tTimer); finishTyping(); }
+  }, 1000);
+}
+
+function onType() {
+  if (tDone) return;
+  var typed = document.getElementById('typingArea').value;
+  var words = typed.trim().split(/\s+/).filter(Boolean);
+  var min   = tStart ? (Date.now()-tStart)/60000 : 0.01;
+  var wpm   = Math.round(words.length/min);
+  var pw    = PASSAGE.split(' ');
+  var err   = 0;
+  words.forEach(function(w,i){ if(w.toLowerCase()!==(pw[i]||'').toLowerCase().replace(/[.,]/g,'')) err++; });
+  var acc   = Math.max(0,Math.round(((words.length-err)/Math.max(words.length,1))*100));
+  document.getElementById('wpmVal').textContent = wpm;
+  document.getElementById('accVal').textContent = acc+'%';
+  if (typed.trim().length >= PASSAGE.length*0.85) finishTyping();
+}
+
+function finishTyping() {
+  if (tDone) return;
+  tDone = true;
+  clearInterval(tTimer);
+  document.getElementById('typingArea').disabled = true;
+  document.getElementById('timerLabel').textContent = '✅ Typing test complete!';
+  var typed = document.getElementById('typingArea').value;
+  var words = typed.trim().split(/\s+/).filter(Boolean);
+  var min   = tStart ? (Date.now()-tStart)/60000 : 1;
+  S.wpm     = Math.round(words.length/min);
+  S.typingTime = Math.round((Date.now()-tStart)/1000);
+  var pw    = PASSAGE.split(' '); var err=0;
+  words.forEach(function(w,i){ if(w.toLowerCase()!==(pw[i]||'').toLowerCase().replace(/[.,]/g,'')) err++; });
+  S.accuracy = Math.max(0,Math.round(((words.length-err)/Math.max(words.length,1))*100));
+  document.getElementById('accVal').textContent = S.accuracy+'%';
+  var base = S.age>=70?25:S.age>=60?32:S.age>=45?42:55;
+  S.typingScore = Math.round(Math.min(70,(S.wpm/base)*70)+(S.accuracy/100)*30);
+  document.getElementById('typingNextBtn').disabled = false;
+}
+
+function submitTyping() {
+  if (!tDone) { alert('Please complete the typing test first.'); return; }
+  initVoice();
+  goTo(3);
+}
+
+function resetTypingAndBack() {
+  tStart=null; tDone=false; clearInterval(tTimer);
+  document.getElementById('typingArea').value='';
+  document.getElementById('typingArea').disabled=false;
+  document.getElementById('timerBar').style.width='100%';
+  document.getElementById('timerBar').style.background='var(--teal)';
+  document.getElementById('timerLabel').textContent='Click the box below to start the test';
+  document.getElementById('wpmVal').textContent='0';
+  document.getElementById('accVal').textContent='—';
+  document.getElementById('timeVal').textContent='0s';
+  document.getElementById('typingNextBtn').disabled=true;
+  goTo(1);
+}
+
+// ── PAGE 3: VOICE ───────────────────────────────
+var cQ=0, recog=null, micOn=false, qT=null, micReady=false;
+
+function initVoice() {
+  S.voiceScores   = new Array(QUESTIONS.length).fill(0);
+  S.voiceAnswers  = new Array(QUESTIONS.length).fill('');
+  S.voiceRespTimes= new Array(QUESTIONS.length).fill(0);
+  cQ=0;
+  // request permission once
+  if (!micReady && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+      micReady=true;
+      stream.getTracks().forEach(function(t){t.stop();});
+    }).catch(function(){});
+  }
+  renderQ();
+}
+
+function renderQ() {
+  var qp = document.getElementById('qProgress');
+  qp.innerHTML = QUESTIONS.map(function(_,i){
+    return '<div class="q-dot '+(i<cQ?'done':i===cQ?'active':'')+'"></div>';
+  }).join('');
+  document.getElementById('qNum').textContent = 'QUESTION '+(cQ+1)+' OF '+QUESTIONS.length;
+  document.getElementById('qText').textContent = QUESTIONS[cQ];
+  document.getElementById('answerBox').textContent = 'Your answer will appear here...';
+  document.getElementById('answerBox').className = 'answer-box empty';
+  document.getElementById('voiceMeta').style.display = 'none';
+  document.getElementById('nextQBtn').disabled = true;
+  document.getElementById('micStatus').textContent = 'Click microphone to start speaking';
+  document.getElementById('micBtn').className = 'mic-btn';
+  document.getElementById('micBtn').textContent = '🎙️';
+  qT = null;
+}
+
+function toggleMic() {
+  if (micOn) { stopMic(); return; }
+  startMic();
+}
+
+function startMic() {
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { alert('Please use Google Chrome for voice recognition.'); return; }
+  qT = Date.now();
+  recog = new SR();
+  recog.lang = 'en-US';
+  recog.continuous = true;
+  recog.interimResults = true;
+  recog.maxAlternatives = 1;
+
+  recog.onstart = function() {
+    micOn = true;
+    document.getElementById('micBtn').className = 'mic-btn recording';
+    document.getElementById('micBtn').textContent = '🔴';
+    document.getElementById('micStatus').textContent = '🔴 Recording... Speak now. Click again to stop.';
+  };
+  recog.onresult = function(e) {
+    var t='';
+    for(var i=0;i<e.results.length;i++) t+=e.results[i][0].transcript+' ';
+    var box=document.getElementById('answerBox');
+    box.textContent=t.trim(); box.className='answer-box';
+  };
+  recog.onerror = function(e) {
+    if (e.error!=='aborted'&&e.error!=='no-speech') {
+      document.getElementById('micStatus').textContent='Mic error: '+e.error+'. Try again.';
+    }
+    micOn=false;
+    document.getElementById('micBtn').className='mic-btn';
+    document.getElementById('micBtn').textContent='🎙️';
+  };
+  recog.onend = function() {
+    micOn=false;
+    document.getElementById('micBtn').className='mic-btn';
+    document.getElementById('micBtn').textContent='🎙️';
+    saveAnswer();
+  };
+  try { recog.start(); }
+  catch(e) { document.getElementById('micStatus').textContent='Cannot start mic. Refresh and try again.'; }
+}
+
+function stopMic() {
+  micOn=false;
+  document.getElementById('micBtn').className='mic-btn';
+  document.getElementById('micBtn').textContent='🎙️';
+  document.getElementById('micStatus').textContent='Processing...';
+  if(recog){try{recog.stop();}catch(e){}}
+}
+
+function saveAnswer() {
+  var ans=document.getElementById('answerBox').textContent;
+  if(!ans||ans==='Your answer will appear here...'){
+    document.getElementById('micStatus').textContent='No answer. Click mic to try again.';
+    return;
+  }
+  var rt=qT?((Date.now()-qT)/1000).toFixed(1):0;
+  S.voiceAnswers[cQ]=ans;
+  S.voiceRespTimes[cQ]=parseFloat(rt);
+  var words=ans.split(/\s+/).filter(function(w){return w.length>0;}).length;
+  var sc=100;
+  if(rt>8)sc-=30; else if(rt>5)sc-=15; else if(rt>3)sc-=5;
+  if(words<3)sc-=30; else if(words<6)sc-=15;
+  S.voiceScores[cQ]=Math.max(10,sc);
+  document.getElementById('voiceMeta').style.display='flex';
+  document.getElementById('respTimeChip').textContent='⏱ '+rt+'s';
+  document.getElementById('wordCountChip').textContent='💬 '+words+' words';
+  document.getElementById('micStatus').textContent='✅ Answer recorded';
+  document.getElementById('nextQBtn').disabled=false;
+}
+
+function skipQuestion() {
+  S.voiceScores[cQ]=20; S.voiceAnswers[cQ]='(Skipped)'; S.voiceRespTimes[cQ]=0;
+  nextQuestion();
+}
+function nextQuestion() {
+  cQ++;
+  if(cQ>=QUESTIONS.length){finishVoice();return;}
+  renderQ();
+}
+function finishVoice() {
+  S.voiceScore=Math.round(S.voiceScores.reduce(function(a,b){return a+b;},0)/QUESTIONS.length);
+  buildReport(); goTo(4);
+}
+function resetVoiceAndBack() {
+  if(recog){try{recog.abort();}catch(e){}} micOn=false;
+  goTo(2);
+}
+
+// ── PAGE 4: REPORT ──────────────────────────────
+function fl(good,bad){
+  if(bad)return '<span class="flag-bad">⚠ Concern</span>';
+  if(good)return '<span class="flag-ok">✓ Normal</span>';
+  return '<span class="flag-warn">△ Monitor</span>';
+}
+
+function buildReport() {
+  var bio=S.bioScore, typ=S.typingScore, voc=S.voiceScore;
+  var fin=Math.round(bio*0.30+typ*0.35+voc*0.35);
+  S.finalScore=fin;
+
+  var risk,rc,stage,sdesc;
+  if(fin>=90){risk='Normal';rc='risk-normal';stage=1;sdesc='No significant cognitive impairment. Brain function appears normal.';}
+  else if(fin>=80){risk='Very Mild Decline';rc='risk-mild';stage=2;sdesc='Very mild changes. Occasional forgetfulness. Lifestyle adjustments recommended.';}
+  else if(fin>=70){risk='Mild Decline';rc='risk-mild';stage=3;sdesc='Mild cognitive decline. Difficulty with complex tasks. Doctor consultation advised.';}
+  else if(fin>=55){risk='Moderate Decline';rc='risk-moderate';stage=4;sdesc='Moderate decline with noticeable memory gaps. Neurologist visit strongly recommended.';}
+  else if(fin>=40){risk='Moderately Severe';rc='risk-high';stage=5;sdesc='Moderately severe decline. Daily assistance may be required. Immediate evaluation necessary.';}
+  else if(fin>=25){risk='Severe Decline';rc='risk-critical';stage=6;sdesc='Severe cognitive decline. Full medical care and caregiver support required.';}
+  else{risk='Critical — Stage 7';rc='risk-critical';stage=7;sdesc='Very severe decline. Full-time nursing care. Immediate hospital admission advised.';}
+  S.riskLevel=risk; S.stage=stage;
+
+  var now=new Date();
+  var ds=now.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+  var rid='MB-'+Date.now().toString().slice(-6);
+  S.reportDate=ds; S.reportId=rid;
+
+  document.getElementById('rptDate').textContent=ds;
+  document.getElementById('rptId').textContent=rid;
+  document.getElementById('rptFooterDate').textContent=ds;
+  document.getElementById('rptName').textContent=S.name;
+  document.getElementById('rptAgeGender').textContent=S.age+' yrs / '+S.gender;
+  document.getElementById('rptOcc').textContent=S.occupation;
+  document.getElementById('rptMeds').textContent=S.tablets;
+  document.getElementById('rptScore').innerHTML=fin+'<span>/100</span>';
+  var badge=document.getElementById('rptBadge');
+  badge.textContent=risk; badge.className='rpt-risk-pill '+rc;
+  document.getElementById('rptStage').textContent='Dementia Stage '+stage;
+  document.getElementById('sc1').textContent=bio;
+  document.getElementById('sc2').textContent=typ;
+  document.getElementById('sc3').textContent=voc;
+  document.getElementById('stageBadge').textContent='Stage '+stage+' — '+risk;
+  document.getElementById('stageText').textContent=sdesc;
+
+  // Clinical findings
+  var exp=S.age>=70?25:S.age>=60?32:S.age>=45?42:55;
+  function setRow(id,val,fHtml,note){
+    document.getElementById('ft'+id).textContent=val;
+    document.getElementById('ft'+id+'F').innerHTML=fHtml;
+    document.getElementById('ft'+id+'N').textContent=note;
+  }
+  setRow('Wpm',S.wpm+' WPM',fl(S.wpm>=exp,S.wpm<20),'Expected '+exp+'+ for age '+S.age);
+  setRow('Acc',S.accuracy+'%',fl(S.accuracy>=85,S.accuracy<70),'Errors detected during test');
+  setRow('Voice',voc+'/100',fl(voc>=70,voc<50),'Based on 5 spoken responses');
+  setRow('Sleep',S.sleepHours+'h / '+S.sleepQ,fl(S.sleepHours>=7&&S.sleepQ==='Good',S.sleepHours<=4||S.sleepQ==='Poor'),'Night waking: '+S.nightWake);
+  setRow('Bp',S.bp,fl(S.bp==='Normal',S.bp==='High'),'Affects brain blood flow');
+  setRow('Db',S.diabetes,fl(S.diabetes==='No',S.diabetes==='Yes'),'Blood sugar impact on brain');
+  setRow('Mem',S.memory,fl(S.memory==='No',S.memory==='Yes'),'Patient self-reported');
+  setRow('Fam',S.family,fl(S.family==='No',S.family==='Yes'),'Genetic risk factor');
+
+  // Voice Q&A
+  var qaH='';
+  QUESTIONS.forEach(function(q,i){
+    qaH+='<div class="qa-row"><div class="qa-q">Q'+(i+1)+': '+q+'</div><div class="qa-a">'+(S.voiceAnswers[i]||'(No answer)')+'</div><div class="qa-t">'+(S.voiceRespTimes[i]||0)+'s</div></div>';
+  });
+  document.getElementById('qaList').innerHTML=qaH;
+
+  // Rx
+  var issues=getIssues();
+  document.getElementById('rxList').innerHTML=issues.map(function(iss,i){
+    return '<div class="rx-row"><div class="rx-num">'+(i+1)+'</div><div><div class="rx-title">'+iss.title+'</div><div class="rx-cause">Cause: '+iss.cause+'</div><div class="rx-tx">Treatment: '+iss.tx+'</div><div class="rx-consult">Refer to: '+iss.consult+'</div></div></div>';
+  }).join('');
+
+  // Doctors
+  var docs=getDoctors();
+  document.getElementById('docRows').innerHTML=docs.map(function(d){
+    return '<tr><td>'+d.p+'</td><td><strong>'+d.n+'</strong></td><td>'+d.r+'</td></tr>';
+  }).join('');
+
+  // Recommendation
+  var rec='';
+  if(fin>=85)rec='✅ NORMAL: No significant dementia signs detected. Maintain healthy lifestyle, annual screening recommended.';
+  else if(fin>=70)rec='🟡 MILD CHANGES: Schedule a neurologist appointment. Implement prescribed lifestyle changes. Follow-up in 3 months.';
+  else if(fin>=55)rec='🟠 MODERATE DECLINE: Consult a neurologist as soon as possible. MRI and MMSE testing advised. Inform family members.';
+  else rec='🔴 SIGNIFICANT DECLINE: Immediate neurological attention required. MRI, blood work, and full cognitive testing urgently needed. Arrange caregiver support.';
+  document.getElementById('rptRec').textContent=rec;
+}
+
+function getIssues(){
+  var arr=[];
+  if(S.wpm<30)arr.push({title:'Low Typing Speed ('+S.wpm+' WPM)',cause:'Motor cortex slowdown or fine motor skill decline',tx:'Daily finger exercises; pen & paper writing 15 min/day; occupational therapy',consult:'Occupational Therapist'});
+  if(S.accuracy<80)arr.push({title:'High Typing Error Rate ('+S.accuracy+'%)',cause:'Attention deficit or visual-processing difficulty',tx:'Attention training daily; reading aloud practice; mindfulness 10 min/day',consult:'Neuropsychologist'});
+  if(S.voiceScore<60)arr.push({title:'Low Voice Response Score',cause:'Memory retrieval slowdown or language centre decline',tx:'Daily conversation practice; morning memory recall exercises; social interaction',consult:'Neurologist + Speech-Language Pathologist'});
+  if(S.sleepQ==='Poor'||S.sleepHours<=4)arr.push({title:'Poor Sleep Pattern',cause:'Brain cannot clear amyloid toxins overnight',tx:'Fixed sleep schedule 10PM–6AM; no screens 1hr before bed; chamomile tea',consult:'Sleep Specialist (Somnologist)'});
+  if(S.bp==='High')arr.push({title:'High Blood Pressure',cause:'Reduced cerebral blood flow — vascular dementia risk',tx:'Low-salt diet; 30-min walk daily; regular BP monitoring',consult:'Cardiologist + Neurologist'});
+  if(S.family==='Yes')arr.push({title:'Family History of Dementia',cause:'Genetic risk (APOE gene) — elevated lifetime risk',tx:'6-monthly cognitive screening; Mediterranean diet; no alcohol/smoking',consult:'Genetic Counselor + Neurologist'});
+  if(S.memory==='Yes')arr.push({title:'Prior Memory Issues Reported',cause:'Existing cognitive concerns requiring clinical follow-up',tx:'Brain training apps; crossword puzzles; daily journaling',consult:'Neurologist + Psychiatrist'});
+  if(S.diabetes==='Yes')arr.push({title:'Diabetes Present',cause:'Uncontrolled blood glucose damages brain vasculature',tx:'Strict sugar monitoring; low-sugar high-fibre diet; medication adherence',consult:'Endocrinologist + Neurologist'});
+  if(arr.length===0)arr.push({title:'No Major Issues Detected',cause:'All parameters within normal range',tx:'Continue healthy lifestyle; annual screening; regular exercise',consult:'General Physician'});
+  return arr;
+}
+function getDoctors(){
+  var arr=[];
+  if(S.finalScore<80)arr.push({p:'Primary',n:'Neurologist',r:'Brain function assessment, MRI scan, MMSE cognitive testing'});
+  if(S.voiceScore<65)arr.push({p:'Supporting',n:'Speech-Language Pathologist',r:'Language decline and speech clarity rehabilitation'});
+  if(S.sleepQ==='Poor')arr.push({p:'Supporting',n:'Sleep Specialist',r:'Sleep disorder diagnosis and treatment'});
+  if(S.bp==='High')arr.push({p:'Supporting',n:'Cardiologist',r:'BP management and cerebral blood flow optimisation'});
+  if(S.finalScore<60)arr.push({p:'Supporting',n:'Geriatrician',r:'Elderly care and age-related cognitive management'});
+  if(S.family==='Yes')arr.push({p:'Supporting',n:'Genetic Counselor',r:'Hereditary dementia risk and prevention planning'});
+  if(arr.length===0)arr.push({p:'Routine',n:'General Physician',r:'Annual checkup and preventive cognitive care'});
+  return arr;
+}
+
+// ── PDF DOWNLOAD — ROCK SOLID ────────────────────
+function downloadReport() {
+  var btn = document.getElementById('pdfBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Generating...';
+  showLoading('Generating PDF Report... Please wait');
+
+  var payload = {
+    name:S.name, age:S.age, gender:S.gender, occupation:S.occupation,
+    sleepHours:S.sleepHours, sleepQ:S.sleepQ, nightWake:S.nightWake,
+    bp:S.bp, diabetes:S.diabetes, memory:S.memory, family:S.family,
+    tablets:S.tablets, conditions:S.conditions,
+    bioScore:S.bioScore, typingScore:S.typingScore, voiceScore:S.voiceScore,
+    finalScore:S.finalScore, wpm:S.wpm, accuracy:S.accuracy,
+    riskLevel:S.riskLevel, stage:S.stage,
+    voiceAnswers:S.voiceAnswers, voiceRespTimes:S.voiceRespTimes,
+    questions:QUESTIONS, date:S.reportDate, reportId:S.reportId
+  };
+
+  fetch('/generate_pdf', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  })
+  .then(function(response) {
+    if (!response.ok) {
+      return response.text().then(function(t){ throw new Error('Server error: '+response.status+' — '+t); });
+    }
+    var cd = response.headers.get('Content-Disposition') || '';
+    var fname = 'MindBridge_'+S.name.replace(/\s+/g,'_')+'_Report.pdf';
+    var match = cd.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+    if (match) fname = match[1].replace(/['"]/g,'');
+    return response.blob().then(function(blob){ return {blob:blob, fname:fname}; });
+  })
+  .then(function(obj) {
+    hideLoading();
+    btn.disabled=false; btn.textContent='📄 Download PDF Report';
+    if (obj.blob.size < 100) throw new Error('PDF too small — generation failed.');
+    var url = URL.createObjectURL(new Blob([obj.blob], {type:'application/pdf'}));
+    var a = document.createElement('a');
+    a.style.display = 'none';
+    a.href = url;
+    a.download = obj.fname;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 2000);
+  })
+  .catch(function(err) {
+    hideLoading();
+    btn.disabled=false; btn.textContent='📄 Download PDF Report';
+    console.error('PDF error:', err);
+    alert('PDF download failed.\n\nError: '+err.message+'\n\nMake sure:\n1. app.py is running (python app.py)\n2. Open via http://localhost:5000\n3. NOT by double-clicking the HTML file');
+  });
+}
+
+function resetAll() {
+  S={name:'',age:0,gender:'',occupation:'',sleepHours:6,sleepQ:'',nightWake:'',bp:'',diabetes:'',memory:'',family:'',tablets:'None',conditions:'None',bioScore:0,wpm:0,accuracy:0,typingScore:0,typingTime:0,voiceScores:[],voiceAnswers:[],voiceRespTimes:[],voiceScore:0,finalScore:0,riskLevel:'',stage:0,reportId:'',reportDate:''};
+  resetTypingAndBack();
+  goTo(0);
+}
+</script>
+</body>
+</html>
